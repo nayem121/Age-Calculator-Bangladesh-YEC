@@ -97,10 +97,11 @@ const nextConfig = {
             {
                 source: '/',
                 destination: '/en',
-                permanent: false,
+                permanent: true, // Changed from false to true (308 permanent redirect)
             },
         ]
     },
+
 }
 
 module.exports = withNextIntl(nextConfig)
