@@ -6,7 +6,6 @@ import { getMessages } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import dynamic from 'next/dynamic'
 
-// Lazy load analytics to improve LCP
 const Analytics = dynamic(() => import('@vercel/analytics/react').then(mod => ({ default: mod.Analytics })), {
     ssr: false
 })
@@ -28,109 +27,133 @@ const notoSansBengali = Noto_Sans_Bengali({
     subsets: ['bengali'],
     variable: '--font-bengali',
     display: 'swap',
-    preload: false, // Only preload when needed
+    preload: false,
     fallback: ['system-ui', 'arial'],
     adjustFontFallback: false
 })
 
-export const metadata: Metadata = {
-    title: {
-        default: 'Age Calculator - Calculate Age in Years, Months, Days, Hours, Minutes, Seconds',
-        template: '%s | Age Calculator'
-    },
-    description: 'Free online age calculator. Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds. Find your zodiac sign and convert dates across different calendar systems.',
-    keywords: [
-        'age calculator',
-        'date of birth calculator',
-        'how old am I',
-        'DOB to age calculator',
-        'calculate my age',
-        'age checker',
-        'birthday countdown',
-        'date difference calculator',
-        'age in years',
-        'age in days',
-        'age in months',
-        'age in hours',
-        'age in minutes',
-        'age in seconds',
-        'zodiac sign',
-        'calendar converter',
-        'free calculator',
-        'online calculator',
-        'age calculation',
-        'birth date calculator',
-        'age finder',
-        'birthday finder'
-    ],
-    authors: [{ name: 'Youth Empowerment Center (YEC)' }],
-    creator: 'Youth Empowerment Center (YEC)',
-    publisher: 'Youth Empowerment Center (YEC)',
-    formatDetection: {
-        email: false,
-        address: false,
-        telephone: false,
-    },
-    metadataBase: new URL('https://agecalculator.yec.org.bd'),
-    alternates: {
-        canonical: '/',
-        languages: {
-            'en-US': '/en',
-            'bn-BD': '/bn',
-        },
-    },
-    openGraph: {
-        type: 'website',
-        locale: 'en_US',
-        url: 'https://agecalculator.yec.org.bd',
-        siteName: 'Age Calculator',
-        title: 'Age Calculator - Calculate Age in Years, Months, Days, Hours, Minutes, Seconds',
-        description: 'Free online age calculator. Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds. Find your zodiac sign and convert dates across different calendar systems.',
-        images: [
-            {
-                url: '/og-image.jpg',
-                width: 1200,
-                height: 630,
-                alt: 'Age Calculator - Calculate Age in Years, Months, Days',
-            },
-        ],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Age Calculator - Calculate Age in Years, Months, Days',
-        description: 'Free online age calculator. Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds.',
-        images: ['/og-image.jpg'],
-        creator: '@YEC_BD',
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            'max-video-preview': -1,
-            'max-image-preview': 'large',
-            'max-snippet': -1,
-        },
-    },
-    verification: {
-        google: 'your-google-verification-code',
-    },
-}
-
 const locales = ['en', 'bn']
 
-export default async function RootLayout({
-    children
+export async function generateMetadata({
+    params
+}: {
+    params: { locale: string }
+}): Promise<Metadata> {
+    const { locale } = await params; // Works in both Next.js 14 and 15
+    const isBn = locale === 'bn';
+
+    const title = isBn
+        ? 'বয়স ক্যালকুলেটর বাংলাদেশ - জন্ম তারিখ দিয়ে বয়স বের করুন'
+        : 'Age Calculator - Calculate Age in Years, Months, Days, Hours, Minutes, Seconds';
+
+    const description = isBn
+        ? 'বিনামূল্যে অনলাইন বয়স ক্যালকুলেটর। বছর, মাস, সপ্তাহ, দিন, ঘন্টা, মিনিট এবং সেকেন্ডে আপনার সঠিক বয়স গণনা করুন। রাশিচক্র এবং বাংলা ও ইসলামিক ক্যালেন্ডার রূপান্তর করুন।'
+        : 'Free online age calculator. Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds. Find your zodiac sign and convert dates across different calendar systems.';
+
+    return {
+        title: {
+            default: title,
+            template: '%s | Age Calculator'
+        },
+        description,
+        keywords: [
+            'age calculator',
+            'date of birth calculator',
+            'how old am I',
+            'DOB to age calculator',
+            'calculate my age',
+            'age checker',
+            'birthday countdown',
+            'date difference calculator',
+            'age in years',
+            'age in days',
+            'age in months',
+            'age in hours',
+            'age in minutes',
+            'age in seconds',
+            'zodiac sign',
+            'calendar converter',
+            'free calculator',
+            'online calculator',
+            'age calculation',
+            'birth date calculator',
+            'age finder',
+            'birthday finder'
+        ],
+        authors: [{ name: 'Youth Empowerment Center (YEC)' }],
+        creator: 'Youth Empowerment Center (YEC)',
+        publisher: 'Youth Empowerment Center (YEC)',
+        formatDetection: {
+            email: false,
+            address: false,
+            telephone: false,
+        },
+        metadataBase: new URL('https://agecalculator.yec.org.bd'),
+        alternates: {
+            canonical: `/${locale}`, // Self-referencing canonical: /en or /bn
+            languages: {
+                'en': '/en',
+                'bn': '/bn',
+                'x-default': '/en',
+            },
+        },
+        openGraph: {
+            type: 'website',
+            locale: isBn ? 'bn_BD' : 'en_US',
+            url: `https://yec.org.bd{locale}`,
+            siteName: 'Age Calculator',
+            title,
+            description,
+            images: [
+                {
+                    url: '/og-image.jpg',
+                    width: 1200,
+                    height: 630,
+                    alt: 'Age Calculator - Calculate Age in Years, Months, Days',
+                },
+            ],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: ['/og-image.jpg'],
+            creator: '@YEC_BD',
+        },
+        robots: {
+            index: true,
+            follow: true,
+            googleBot: {
+                index: true,
+                follow: true,
+                'max-video-preview': -1,
+                'max-image-preview': 'large',
+                'max-snippet': -1,
+            },
+        },
+        verification: {
+            google: 'your-google-verification-code', // Replace with your actual verification token if needed
+        },
+    }
+}
+
+export default async function LocaleLayout({
+    children,
+    params
 }: {
     children: React.ReactNode
+    params: { locale: string }
 }) {
-    // Providing all messages to the client
-    // side is the easiest way to get started
-    const messages = await getMessages()
+    const { locale } = await params;
+
+    if (!locales.includes(locale)) {
+        notFound();
+    }
+
+    const messages = await getMessages();
 
     return (
-        <html lang="en" className={`${inter.variable} ${notoSansBengali.variable}`}>
+        <html lang={locale} className={`${inter.variable} ${notoSansBengali.variable}`}>
             <head>
                 <link rel="icon" href="/favicon.webp" type="image/webp" />
                 <link rel="apple-touch-icon" sizes="180x180" href="/adaptive-icon.webp" />
@@ -144,61 +167,13 @@ export default async function RootLayout({
                 <link rel="dns-prefetch" href="https://vitals.vercel-insights.com" />
                 <link rel="dns-prefetch" href="https://v.vercel-insights.com" />
                 <link rel="preload" href="/favicon.webp" as="image" type="image/webp" />
-                <link rel="modulepreload" href="/_next/static/chunks/webpack.js" />
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "SoftwareApplication",
-                            "name": "Age Calculator - Calculate Age in Years, Months, Days, Hours, Minutes, Seconds",
-                            "description": "Free online age calculator. Calculate your exact age in years, months, weeks, days, hours, minutes, and seconds. Find your zodiac sign and convert dates across different calendar systems.",
-                            "applicationCategory": "UtilityApplication",
-                            "operatingSystem": "Web",
-                            "offers": {
-                                "@type": "Offer",
-                                "price": "0",
-                                "priceCurrency": "USD"
-                            },
-                            "featureList": [
-                                "Age Calculation",
-                                "Multi-Language Support",
-                                "Zodiac Signs",
-                                "Calendar Conversions",
-                                "Birthday Countdown",
-                                "Fun Facts & Statistics",
-                                "Date Difference Calculator",
-                                "Age in Years, Months, Days, Hours, Minutes, Seconds",
-                                "Global Calendar Support",
-                                "Hebrew Calendar",
-                                "Chinese Calendar",
-                                "Hindu Calendar"
-                            ],
-                            "aggregateRating": {
-                                "@type": "AggregateRating",
-                                "ratingValue": "4.8",
-                                "ratingCount": "1000"
-                            },
-                            "author": {
-                                "@type": "Organization",
-                                "name": "Youth Empowerment Center (YEC)",
-                                "url": "https://yec.org.bd"
-                            },
-                            "publisher": {
-                                "@type": "Organization",
-                                "name": "Youth Empowerment Center (YEC)",
-                                "url": "https://yec.org.bd"
-                            }
-                        })
-                    }}
-                />
             </head>
-            <body className={`${inter.className} antialiased`}>
+            <body>
                 <NextIntlClientProvider messages={messages}>
                     {children}
+                    <Analytics />
+                    <SpeedInsights />
                 </NextIntlClientProvider>
-                <Analytics />
-                <SpeedInsights />
             </body>
         </html>
     )
